@@ -14,6 +14,9 @@ jobs:
         run: |
           git clone --depth 1 --branch v0.23.6 https://github.com/NousResearch/hermes-agent.git
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -22,7 +25,7 @@ jobs:
       - name: Build Webapp
         working-directory: hermes-agent/apps/desktop
         run: |
-          npm install
+          pnpm install
           node scripts/build-webapp.mjs
 
       - name: Package Built Files
