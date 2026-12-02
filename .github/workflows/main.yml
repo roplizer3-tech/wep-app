@@ -1,0 +1,39 @@
+name: Build Hermes Webapp
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone Hermes Agent (v0.23.6)
+        run: |
+          git clone --depth 1 --branch v0.23.6 https://github.com/NousResearch/hermes-agent.git
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Build Webapp
+        working-directory: hermes-agent/apps/desktop
+        run: |
+          npm install
+          node scripts/build-webapp.mjs
+
+      - name: Package Built Files
+        run: |
+          tar --exclude='node_modules' -czf hermes-webapp-build.tar.gz -C hermes-agent/apps/desktop .
+
+      - name: Publish Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create webapp-build hermes-webapp-build.tar.gz \
+            --title "Hermes Webapp Build" \
+            --notes "Prebuilt webapp for Docker" || \
+          gh release upload webapp-build hermes-webapp-build.tar.gz --clobber
