@@ -10,24 +10,30 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
       - name: Clone Hermes Agent (v0.23.6)
         run: |
           git clone --depth 1 --branch v0.23.6 https://github.com/NousResearch/hermes-agent.git
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '26'
 
+      - name: Install pnpm 12 & Dependencies
+        working-directory: hermes-agent
+        run: |
+          npm install -g --force pnpm@12
+          pnpm -v
+          pnpm install --no-frozen-lockfile
+
       - name: Build Webapp
         working-directory: hermes-agent/apps/desktop
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: |
-          pnpm install
           node scripts/build-webapp.mjs
 
       - name: Package Built Files
@@ -39,6 +45,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create webapp-build hermes-webapp-build.tar.gz \
+            -R ${{ github.repository }} \
             --title "Hermes Webapp Build" \
-            --notes "Prebuilt webapp for Docker" || \
-          gh release upload webapp-build hermes-webapp-build.tar.gz --clobber
+            --notes "Prebuilt Hermes v0.23.6 webapp" || \
+          gh release upload webapp-build hermes-webapp-build.tar.gz \
+            -R ${{ github.repository }} --clobber
