@@ -17,17 +17,21 @@ jobs:
         run: |
           git clone --depth 1 --branch v0.23.6 https://github.com/NousResearch/hermes-agent.git
 
+      - name: Setup pnpm 12.15.0
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.15.0
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '26'
 
-      - name: Install pnpm 12 & Dependencies
+      - name: Install Dependencies
         working-directory: hermes-agent
         run: |
-          npm install -g --force pnpm@12
           pnpm -v
-          pnpm install --no-frozen-lockfile
+          pnpm install --frozen-lockfile
 
       - name: Build Webapp
         working-directory: hermes-agent/apps/desktop
